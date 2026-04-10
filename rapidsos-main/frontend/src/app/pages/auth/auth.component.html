@@ -1,0 +1,181 @@
+<div class="auth-page">
+  <!-- ═══ LEFT SIDE — VISUAL ═══ -->
+  <div class="auth-visual">
+    <div class="visual-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="grid-overlay"></div>
+    </div>
+
+    <div class="visual-content">
+      <div class="brand-badge animate-fadeInUp">
+        <span class="brand-dot"></span>
+        SECURED GATEWAY
+      </div>
+
+      <h1 class="visual-title animate-fadeInUp delay-100">
+        RAPID<span class="orange">SOS</span>
+      </h1>
+      <p class="visual-subtitle animate-fadeInUp delay-200">
+        AI-Powered Emergency Response System
+      </p>
+
+      <div class="visual-stats animate-fadeInUp delay-300">
+        <div class="v-stat">
+          <span class="v-stat-num">&lt;30s</span>
+          <span class="v-stat-label">Response</span>
+        </div>
+        <div class="v-stat-divider"></div>
+        <div class="v-stat">
+          <span class="v-stat-num">AI</span>
+          <span class="v-stat-label">Classification</span>
+        </div>
+        <div class="v-stat-divider"></div>
+        <div class="v-stat">
+          <span class="v-stat-num">24/7</span>
+          <span class="v-stat-label">Active</span>
+        </div>
+      </div>
+
+      <div class="visual-features animate-fadeInUp delay-400">
+        <div class="vf-item"><span class="vf-check">✓</span> AI Emergency Classification</div>
+        <div class="vf-item"><span class="vf-check">✓</span> Real-time GPS Tracking</div>
+        <div class="vf-item"><span class="vf-check">✓</span> Safe Shelter Booking</div>
+        <div class="vf-item"><span class="vf-check">✓</span> Instant Responder Alerts</div>
+      </div>
+    </div>
+
+    <div class="visual-footer animate-fadeIn delay-500">
+      © 2026 RAPIDSOS · AI EMERGENCY RESPONSE
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT SIDE — FORM ═══ -->
+  <div class="auth-form-side">
+    <div class="form-container animate-fadeInRight">
+      <!-- Back Navigation -->
+      <a class="back-nav" (click)="router.navigate(['/'])">
+        <span>←</span> Back to Home
+      </a>
+
+      <!-- Welcome Header -->
+      <div class="form-header">
+        <h2 class="form-title">{{ mode === 'login' ? 'Welcome back' : 'Create account' }}</h2>
+        <p class="form-desc">
+          {{ mode === 'login' ? 'Sign in to continue to your dashboard' : 'Join the emergency response network' }}
+        </p>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="tab-pills">
+        <button class="pill" [class.active]="mode === 'login'" (click)="switchMode('login')">Sign In</button>
+        <button class="pill" [class.active]="mode === 'signup'" (click)="switchMode('signup')">Sign Up</button>
+      </div>
+
+      <!-- Role Selector (Only for Signup) -->
+      @if (mode === 'signup') {
+        <div class="role-cards">
+          <div class="role-card" [class.active]="selectedRole === 'user'" (click)="selectRole('user')">
+            <span class="rc-icon">🧑</span>
+            <span class="rc-label">User</span>
+          </div>
+          <div class="role-card" [class.active]="selectedRole === 'responder'" (click)="selectRole('responder')">
+            <span class="rc-icon">🚒</span>
+            <span class="rc-label">Responder</span>
+            @if (selectedRole === 'responder') {
+              <span class="rc-badge">🔐</span>
+            }
+          </div>
+          <div class="role-card" [class.active]="selectedRole === 'admin'" (click)="selectRole('admin')">
+            <span class="rc-icon">👨‍💼</span>
+            <span class="rc-label">Admin</span>
+            @if (selectedRole === 'admin') {
+              <span class="rc-badge">🔐</span>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Security Code Notice -->
+      @if (needsSecurityCode && mode === 'signup') {
+        <div class="security-alert">
+          <span class="sa-icon">🔐</span>
+          <span>Security code required for {{ selectedRole }} access</span>
+        </div>
+      }
+
+      <!-- Error -->
+      @if (error) {
+        <div class="error-alert">
+          <span>⚠️</span> {{ error }}
+        </div>
+      }
+
+      <!-- Form -->
+      <form (ngSubmit)="submit()" class="auth-form">
+        @if (mode === 'signup') {
+          <div class="input-group">
+            <label class="input-label">Full Name</label>
+            <div class="input-wrapper">
+              <span class="input-icon">👤</span>
+              <input type="text" class="auth-input" placeholder="Enter your name" [(ngModel)]="name" name="name" />
+            </div>
+          </div>
+        }
+
+        <div class="input-group">
+          <label class="input-label">Email Address</label>
+          <div class="input-wrapper">
+            <span class="input-icon">✉️</span>
+            <input type="email" class="auth-input" placeholder="you&#64;email.com" [(ngModel)]="email" name="email" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔒</span>
+            <input type="password" class="auth-input" placeholder="Enter your password" [(ngModel)]="password" name="password" />
+          </div>
+        </div>
+
+        @if (mode === 'signup' && needsSecurityCode) {
+          <div class="input-group">
+            <label class="input-label">Security Code</label>
+            <div class="input-wrapper security">
+              <span class="input-icon">🛡️</span>
+              <input type="password" class="auth-input" placeholder="Enter security code" [(ngModel)]="securityCode" name="securityCode" />
+            </div>
+          </div>
+        }
+
+        <button type="submit" class="btn-auth" [disabled]="loading">
+          @if (loading) {
+            <span class="spinner"></span> Authenticating...
+          } @else {
+            {{ mode === 'login' ? 'Sign In' : 'Create Account' }}
+            <span class="btn-arrow">→</span>
+          }
+        </button>
+      </form>
+
+      <!-- Switch mode -->
+      <p class="switch-text">
+        @if (mode === 'login') {
+          Don't have an account? <a class="switch-link" (click)="switchMode('signup')">Sign Up</a>
+        } @else {
+          Already have an account? <a class="switch-link" (click)="switchMode('login')">Sign In</a>
+        }
+      </p>
+
+      <div class="divider">
+        <span>OR</span>
+      </div>
+
+      <button type="button" class="btn-demo" (click)='loginDemo()' [disabled]='loading'>
+        <span class='btn-icon'>🧪</span> Try Demo Mode (Instant Access)
+      </button>
+    </div>
+  </div>
+</div>

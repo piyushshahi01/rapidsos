@@ -1,0 +1,410 @@
+<!-- ═══ TOP BAR ═══ -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-tag">🚑 RAPID SOS</span>
+    <span class="topbar-divider">×</span>
+    <span class="topbar-text">AI EMERGENCY RESPONSE SYSTEM</span>
+  </div>
+  <div class="topbar-right">
+    <span class="topbar-status">STATUS: <span class="text-accent">LIVE</span></span>
+  </div>
+</div>
+
+<!-- ═══ HEADER ═══ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-text">RAPID<span class="text-accent">SOS</span></span>
+    </div>
+    <nav class="nav-links">
+      <a href="#about">ABOUT</a>
+      <a href="#features">FEATURES</a>
+      <a href="#how-it-works">PROTOCOL</a>
+      <a (click)="goToShelters()">SHELTERS</a>
+      <a href="#roles">ACCESS</a>
+    </nav>
+    <button class="btn-register" (click)="openPanic()">
+      <span class="btn-icon">🆘</span> PANIC BUTTON
+    </button>
+  </div>
+</header>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-grid-lines"></div>
+    <div class="hero-glow"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-mega-text">
+      <span class="hero-mega-line">RAPID</span>
+      <span class="hero-mega-line hero-mega-outline">SOS</span>
+    </div>
+
+    <!-- Telemetry Card -->
+    <div class="telemetry-card">
+      <div class="telemetry-header">
+        <span class="telemetry-label">RAPIDSOS // DISPATCH_01</span>
+        <span class="telemetry-live">● LIVE</span>
+      </div>
+      <div class="telemetry-timer">
+        <span class="timer-digit">00</span>:<span class="timer-digit">00</span>:<span class="timer-digit">30</span>
+      </div>
+      <div class="telemetry-info">
+        <span>AVG RESPONSE TIME</span>
+      </div>
+      <div class="telemetry-footer">
+        <span class="telemetry-meta">STATUS: OPERATIONAL</span>
+        <span class="telemetry-meta">PROTOCOL: <span class="text-accent">ACTIVE</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Heartbeat (EKG) Animation -->
+  <div class="heartbeat-track">
+    <div class="heartbeat-inner"></div>
+  </div>
+
+  <!-- Bottom Banner -->
+  <div class="hero-banner">
+    <div class="banner-accent">AI-POWERED 2026</div>
+    <div class="banner-white">EMERGENCY RESPONSE • REAL-TIME DISPATCH • LIVE TRACKING • SAFE SHELTERS</div>
+  </div>
+</section>
+
+<!-- ═══ SCROLLING MARQUEE ═══ -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-text">EVERY SECOND COUNTS • REPORT • CLASSIFY • DISPATCH • TRACK • RESOLVE • SHELTER • </span>
+    <span class="marquee-text">EVERY SECOND COUNTS • REPORT • CLASSIFY • DISPATCH • TRACK • RESOLVE • SHELTER • </span>
+  </div>
+</div>
+
+<!-- ═══ ABOUT ═══ -->
+<section class="section" id="about">
+  <div class="section-inner about-layout">
+    <div class="about-text scroll-reveal-left">
+      <h2 class="section-tag">ABOUT RAPID SOS</h2>
+      <p class="section-subtitle-mono">BUILT FOR EMERGENCIES THAT CAN'T WAIT</p>
+
+      <p class="about-paragraph">
+        Rapid SOS is a <span class="text-accent">high-performance emergency response</span> system that uses
+        artificial intelligence to classify emergencies, dispatch
+        <span class="text-accent">nearby responders instantly</span>, and provide real-time tracking.
+      </p>
+      <p class="about-paragraph">
+        Users can hit the <span class="text-accent">Panic Button</span> without signing up — your emergency is
+        sent instantly. Login later to <span class="text-accent">track status</span> and
+        <span class="text-accent">book beds in safe shelters</span>.
+      </p>
+      <p class="about-paragraph">
+        Responders and admins require <span class="text-accent">secured signup</span> with a security code
+        to access their control panels.
+      </p>
+    </div>
+
+    <div class="about-stats-card telemetry-card scroll-reveal-right">
+      <div class="telemetry-header">
+        <span class="telemetry-label">RAPIDSOS // STATS_01</span>
+        <span class="telemetry-live">● LIVE</span>
+      </div>
+      <div class="about-stat-big">
+        <span class="stat-big-num">AI</span>
+        <span class="stat-big-label">POWERED CLASSIFICATION</span>
+      </div>
+      <div class="about-stat-row">
+        <div class="about-stat-item">
+          <span class="stat-val">🏠</span>
+          <span class="stat-desc">SAFE SHELTERS</span>
+        </div>
+        <div class="about-stat-item">
+          <span class="stat-val">3</span>
+          <span class="stat-desc">USER ROLES</span>
+        </div>
+        <div class="about-stat-item">
+          <span class="stat-val">🔐</span>
+          <span class="stat-desc">SECURED AUTH</span>
+        </div>
+      </div>
+      <div class="telemetry-footer">
+        <span class="telemetry-meta">ENGINE: OPENAI_GPT</span>
+        <span class="telemetry-meta">FALLBACK: <span class="text-accent">KEYWORD_AI</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES ═══ -->
+<section class="section section-dark" id="features">
+  <div class="section-inner">
+    <h2 class="section-tag scroll-reveal">SYSTEM CAPABILITIES</h2>
+    <p class="section-subtitle-mono scroll-reveal">WHAT MAKES RAPID SOS THE FASTEST RESPONSE SYSTEM</p>
+
+    <div class="features-grid scroll-reveal-scale">
+      <div class="feature-card">
+        <div class="feature-header">
+          <span class="feature-icon">🆘</span>
+          <span class="feature-tag">PANIC // INSTANT</span>
+        </div>
+        <h3 class="feature-title">PANIC BUTTON</h3>
+        <p class="feature-desc">One-click emergency report. No signup needed. GPS auto-detected. Dispatches instantly to responders.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-header">
+          <span class="feature-icon">🤖</span>
+          <span class="feature-tag">AI // CORE</span>
+        </div>
+        <h3 class="feature-title">AI CLASSIFICATION</h3>
+        <p class="feature-desc">OpenAI GPT-3.5 analyzes emergencies. Auto-detects Fire, Medical, Accident types with priority levels.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-header">
+          <span class="feature-icon">🏠</span>
+          <span class="feature-tag">SHELTER // BED</span>
+        </div>
+        <h3 class="feature-title">SAFE SHELTER BOOKING</h3>
+        <p class="feature-desc">Browse nearby shelters on map. View live bed availability. Book beds instantly with your account.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-header">
+          <span class="feature-icon">📍</span>
+          <span class="feature-tag">MAP // LIVE</span>
+        </div>
+        <h3 class="feature-title">LIVE GPS TRACKING</h3>
+        <p class="feature-desc">Real-time location tracking between reporters and responders with interactive maps and navigation.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-header">
+          <span class="feature-icon">🔐</span>
+          <span class="feature-tag">AUTH // SECURE</span>
+        </div>
+        <h3 class="feature-title">SECURED ACCESS</h3>
+        <p class="feature-desc">Responders and admins require security codes to signup. Users need auth only for tracking & shelter booking.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-header">
+          <span class="feature-icon">⚡</span>
+          <span class="feature-tag">WS // PUSH</span>
+        </div>
+        <h3 class="feature-title">INSTANT WEBSOCKET ALERTS</h3>
+        <p class="feature-desc">Gorilla WebSocket powered real-time notifications. Room-based broadcasting to responders within milliseconds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MARQUEE 2 ═══ -->
+<div class="marquee-section marquee-accent">
+  <div class="marquee-track marquee-reverse">
+    <span class="marquee-text-dark">PANIC • CLASSIFY • DISPATCH • TRACK • SHELTER • BOOK BED • SAFE • </span>
+    <span class="marquee-text-dark">PANIC • CLASSIFY • DISPATCH • TRACK • SHELTER • BOOK BED • SAFE • </span>
+  </div>
+</div>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="section" id="how-it-works">
+  <div class="section-inner">
+    <h2 class="section-tag scroll-reveal">RESPONSE PROTOCOL</h2>
+    <p class="section-subtitle-mono scroll-reveal">FROM PANIC TO SAFETY — THE RAPID SOS PIPELINE</p>
+
+    <div class="protocol-grid scroll-reveal">
+      <div class="protocol-card">
+        <div class="protocol-num">01</div>
+        <div class="protocol-line"></div>
+        <h3 class="protocol-title">PANIC REPORT</h3>
+        <p class="protocol-desc">Hit Panic Button — no signup needed. Describe emergency (optional). GPS auto-attached. Report sent instantly.</p>
+        <div class="protocol-meta">
+          <span>AUTH: <span class="text-accent">NOT REQUIRED</span></span>
+          <span>LOCATION: AUTO GPS</span>
+        </div>
+      </div>
+
+      <div class="protocol-card">
+        <div class="protocol-num">02</div>
+        <div class="protocol-line"></div>
+        <h3 class="protocol-title">AI DISPATCH</h3>
+        <p class="protocol-desc">AI classifies type + priority. Nearby responders get real-time WebSocket alerts. Responder accepts mission.</p>
+        <div class="protocol-meta">
+          <span>ENGINE: OPENAI GPT-3.5</span>
+          <span>OUTPUT: <span class="text-accent">TYPE + PRIORITY</span></span>
+        </div>
+      </div>
+
+      <div class="protocol-card">
+        <div class="protocol-num">03</div>
+        <h3 class="protocol-title">TRACK & SHELTER</h3>
+        <p class="protocol-desc">Login to track your report status. Browse safe shelters on map. Book a bed for safety. Cancel anytime.</p>
+        <div class="protocol-meta">
+          <span>AUTH: <span class="text-accent">LOGIN REQUIRED</span></span>
+          <span>FEATURE: BED BOOKING</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TECH STACK ═══ -->
+<section class="section section-dark" id="tech">
+  <div class="section-inner">
+    <h2 class="section-tag scroll-reveal">TECH STACK</h2>
+    <p class="section-subtitle-mono scroll-reveal">THE ENGINE BEHIND RAPID SOS</p>
+
+    <div class="tech-grid scroll-reveal-scale">
+      <div class="tech-card">
+        <span class="tech-label">FRONTEND</span>
+        <span class="tech-name">Angular 19</span>
+      </div>
+      <div class="tech-card">
+        <span class="tech-label">BACKEND</span>
+        <span class="tech-name">Go / Gin</span>
+      </div>
+      <div class="tech-card">
+        <span class="tech-label">DATABASE</span>
+        <span class="tech-name">MongoDB</span>
+      </div>
+      <div class="tech-card">
+        <span class="tech-label">REAL-TIME</span>
+        <span class="tech-name">WebSocket</span>
+      </div>
+      <div class="tech-card">
+        <span class="tech-label">AI ENGINE</span>
+        <span class="tech-name text-accent">OpenAI</span>
+      </div>
+      <div class="tech-card">
+        <span class="tech-label">AUTH</span>
+        <span class="tech-name">Bcrypt</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ROLE SELECTOR ═══ -->
+<section class="section" id="roles">
+  <div class="section-inner">
+    <h2 class="section-tag scroll-reveal">ACCESS PANELS</h2>
+    <p class="section-subtitle-mono scroll-reveal">SELECT YOUR ROLE TO ENTER THE SYSTEM</p>
+
+    <div class="roles-grid scroll-reveal">
+      <!-- User - two paths -->
+      <div class="role-card">
+        <div class="role-icon">🆘</div>
+        <h3 class="role-title">EMERGENCY</h3>
+        <p class="role-desc">Hit Panic Button — no signup needed! Your emergency is sent immediately to nearby responders.</p>
+        <div class="role-meta">
+          <span>AUTH: NOT REQUIRED</span>
+        </div>
+        <button class="btn-role" (click)="openPanic()">🆘 PANIC BUTTON →</button>
+        <div class="role-secondary">
+          <button class="btn-role-outline" (click)="goToTrack()">📍 TRACK STATUS →</button>
+          <button class="btn-role-outline" (click)="goToShelters()">🏠 FIND SHELTER →</button>
+        </div>
+      </div>
+
+      <div class="role-card role-featured" (click)="goToAuth('responder')">
+        <div class="role-badge">🔐 SECURED</div>
+        <div class="role-icon">🚒</div>
+        <h3 class="role-title">RESPONDER</h3>
+        <p class="role-desc">View nearby emergencies. Accept missions. Live navigation. Signup requires security code.</p>
+        <div class="role-meta">
+          <span>CODE: REQUIRED</span>
+        </div>
+        <button class="btn-role">SIGN IN / SIGN UP →</button>
+      </div>
+
+      <div class="role-card" (click)="goToAuth('admin')">
+        <div class="role-badge">🔐 SECURED</div>
+        <div class="role-icon">👨‍💼</div>
+        <h3 class="role-title">ADMIN</h3>
+        <p class="role-desc">Full system control. Add shelters, manage beds, monitor reports, override assignments.</p>
+        <div class="role-meta">
+          <span>CODE: REQUIRED</span>
+        </div>
+        <button class="btn-role">SIGN IN / SIGN UP →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tagline">An AI-powered emergency response system. Fast classification. Instant dispatch. Live tracking. Safe shelters.</p>
+      <div class="footer-comm">
+        <span class="telemetry-meta">COMM_LINK // <span class="text-accent">SECURE</span></span>
+      </div>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <a (click)="openPanic()">PANIC</a>
+        <a (click)="goToShelters()">SHELTERS</a>
+        <a (click)="goToTrack()">TRACK</a>
+      </div>
+      <div class="footer-col">
+        <a (click)="goToAuth('responder')">RESPONDER</a>
+        <a (click)="goToAuth('admin')">ADMIN</a>
+        <a href="#features">FEATURES</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 RAPID SOS. ALL RIGHTS RESERVED.</span>
+    <span>POWERED BY <span class="text-accent">AI</span></span>
+  </div>
+</footer>
+
+<!-- ═══ PANIC MODAL (NO AUTH) ═══ -->
+@if (showPanicModal) {
+  <div class="modal-overlay" (click)="closePanic()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="closePanic()">✕</button>
+
+      @if (panicSuccess) {
+        <!-- Success State -->
+        <div class="panic-success">
+          <div class="success-icon">✅</div>
+          <h2 class="modal-title">EMERGENCY SENT!</h2>
+          <p class="modal-subtitle">YOUR REPORT HAS BEEN DISPATCHED TO NEARBY RESPONDERS</p>
+          <div class="success-actions">
+            <button class="btn-register modal-btn" (click)="goToTrack()">
+              📍 LOGIN TO TRACK STATUS
+            </button>
+            <button class="btn-role-outline" (click)="goToShelters()" style="margin-top: 12px; width: 100%;">
+              🏠 FIND SAFE SHELTER
+            </button>
+            <button class="btn-secondary-landing" (click)="closePanic()">CLOSE</button>
+          </div>
+        </div>
+      } @else {
+        <!-- Report State -->
+        <div class="modal-header-tag">RAPIDSOS // PANIC_DISPATCH</div>
+        <div class="modal-icon">🆘</div>
+        <h2 class="modal-title">EMERGENCY REPORT</h2>
+        <p class="modal-subtitle">NO SIGNUP REQUIRED • YOUR LOCATION IS AUTO-DETECTED</p>
+
+        <form (ngSubmit)="submitPanic()">
+          <textarea
+            class="form-input panic-input"
+            placeholder="Describe your emergency (optional)..."
+            [(ngModel)]="panicDescription"
+            name="panicDescription"
+            rows="3"
+          ></textarea>
+          <button type="submit" class="btn-register modal-btn panic-btn" [disabled]="panicLoading">
+            @if (panicLoading) {
+              SENDING...
+            } @else {
+              🆘 SEND EMERGENCY NOW
+            }
+          </button>
+        </form>
+      }
+    </div>
+  </div>
+}
