@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"strings"
+	"time"
 
 	openai "github.com/sashabaranov/go-openai"
 )
@@ -46,7 +47,8 @@ func (c *Classifier) Classify(description string) ClassificationResult {
 
 // classifyWithOpenAI uses OpenAI GPT to classify the emergency
 func (c *Classifier) classifyWithOpenAI(description string) (ClassificationResult, error) {
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
 
 	prompt := fmt.Sprintf(`You are an emergency classification AI. Analyze the following emergency report and respond with EXACTLY two lines:
 Line 1: The emergency type (must be one of: Fire, Medical, Accident, Other)

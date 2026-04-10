@@ -73,27 +73,29 @@
         <button class="pill" [class.active]="mode === 'signup'" (click)="switchMode('signup')">Sign Up</button>
       </div>
 
-      <!-- Role Selector -->
-      <div class="role-cards">
-        <div class="role-card" [class.active]="selectedRole === 'user'" (click)="selectRole('user')">
-          <span class="rc-icon">🧑</span>
-          <span class="rc-label">User</span>
+      <!-- Role Selector (Only for Signup) -->
+      @if (mode === 'signup') {
+        <div class="role-cards">
+          <div class="role-card" [class.active]="selectedRole === 'user'" (click)="selectRole('user')">
+            <span class="rc-icon">🧑</span>
+            <span class="rc-label">User</span>
+          </div>
+          <div class="role-card" [class.active]="selectedRole === 'responder'" (click)="selectRole('responder')">
+            <span class="rc-icon">🚒</span>
+            <span class="rc-label">Responder</span>
+            @if (selectedRole === 'responder') {
+              <span class="rc-badge">🔐</span>
+            }
+          </div>
+          <div class="role-card" [class.active]="selectedRole === 'admin'" (click)="selectRole('admin')">
+            <span class="rc-icon">👨‍💼</span>
+            <span class="rc-label">Admin</span>
+            @if (selectedRole === 'admin') {
+              <span class="rc-badge">🔐</span>
+            }
+          </div>
         </div>
-        <div class="role-card" [class.active]="selectedRole === 'responder'" (click)="selectRole('responder')">
-          <span class="rc-icon">🚒</span>
-          <span class="rc-label">Responder</span>
-          @if (selectedRole === 'responder') {
-            <span class="rc-badge">🔐</span>
-          }
-        </div>
-        <div class="role-card" [class.active]="selectedRole === 'admin'" (click)="selectRole('admin')">
-          <span class="rc-icon">👨‍💼</span>
-          <span class="rc-label">Admin</span>
-          @if (selectedRole === 'admin') {
-            <span class="rc-badge">🔐</span>
-          }
-        </div>
-      </div>
+      }
 
       <!-- Security Code Notice -->
       @if (needsSecurityCode && mode === 'signup') {

@@ -305,6 +305,27 @@
   flex-direction: column;
   gap: 16px;
 }
+.track-map-wrapper {
+  padding: 24px;
+  margin-bottom: 24px;
+  border-left: 3px solid var(--accent);
+}
+.track-map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.track-map-header h3 { font-size: 1rem; font-weight: 700; color: var(--accent); }
+.pulse-indicator {
+  padding: 4px 10px;
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  animation: pulse-glow 1.5s infinite;
+}
 .report-card {
   padding: 24px;
   animation: fadeInUp 0.5s ease forwards;

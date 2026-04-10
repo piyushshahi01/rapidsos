@@ -141,6 +141,16 @@
         </div>
       } @else {
         <div class="reports-list">
+          @if (activeTrackReport) {
+            <div class="track-map-wrapper glass-card">
+              <div class="track-map-header">
+                <h3>🛰️ Live Rescue Tracking</h3>
+                <span class="pulse-indicator">Live</span>
+              </div>
+              <div id="user-track-map" class="map"></div>
+              <p class="map-hint">🚒 Responder is en route. Stay safe!</p>
+            </div>
+          }
           @for (report of myReports; track report.id) {
             <div class="report-card glass-card">
               <div class="report-header">

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -7,7 +7,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { LocationService } from '../../core/services/location.service';
 import { AudioService } from '../../core/services/audio.service';
 import { WebsocketService } from '../../core/services/websocket.service';
-import { Subscription } from 'rxjs';
+import { Subscription, firstValueFrom } from 'rxjs';
 import * as L from 'leaflet';
 
 @Component({
@@ -45,10 +45,14 @@ export class UserPanelComponent implements OnInit, OnDestroy {
   loadingReports = false;
 
   // Live tracking map
+  activeTrackReport: any = null;
   private trackMap: L.Map | null = null;
-  private responderMarker: L.Marker | null = null;
+  private trackUserMarker: L.Marker | null = null;
+  private trackResponderMarker: L.Marker | null = null;
+  private trackLine: L.Polyline | null = null;
 
   private wsSub: Subscription | null = null;
+  private posSub: Subscription | null = null;
 
   // Shelters
   shelters: any[] = [];
@@ -66,7 +70,8 @@ export class UserPanelComponent implements OnInit, OnDestroy {
     private location: LocationService,
     private audio: AudioService,
     private ws: WebsocketService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -98,7 +103,38 @@ export class UserPanelComponent implements OnInit, OnDestroy {
       if (msg.type === 'STATUS_UPDATE') {
         this.loadMyReports();
       }
+      if (msg.type === 'RESPONDER_LOCATION' && this.activeTrackReport) {
+        const payload = msg.payload;
+        // Verify it matches the responder
+        if (this.activeTrackReport.assignedResponder === payload.userId || !payload.userId) {
+          this.updateTrackMapLive(payload.lat, payload.lng);
+        }
+      }
     });
+
+    // Continuously emit user location if active track report exists
+    this.posSub = this.location.position$.subscribe(pos => {
+      if (pos) {
+        this.userLat = pos.lat;
+        this.userLng = pos.lng;
+        this.updateTrackMapLive(null, null); // update my end of the map line
+
+        if (this.activeTrackReport && this.activeTrackReport.assignedResponder) {
+          this.ws.send({
+            type: 'LOCATION_UPDATE',
+            payload: {
+              targetUserId: this.activeTrackReport.assignedResponder,
+              userId: this.user.id,
+              lat: pos.lat,
+              lng: pos.lng
+            }
+          });
+        }
+      }
+    });
+
+    // Start location tracking for real-time mode
+    this.location.watchPosition();
 
     this.loadMyReports();
     this.loadShelters();
@@ -107,6 +143,8 @@ export class UserPanelComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.wsSub?.unsubscribe();
+    this.posSub?.unsubscribe();
+    this.location.stopWatching();
     this.map?.remove();
     this.trackMap?.remove();
     this.shelterMap?.remove();
@@ -116,6 +154,7 @@ export class UserPanelComponent implements OnInit, OnDestroy {
     this.activeTab = tab;
     if (tab === 'track') {
       this.loadMyReports();
+      setTimeout(() => this.initTrackMap(), 100);
     }
     if (tab === 'report') {
       setTimeout(() => this.initMap(), 100);
@@ -153,6 +192,71 @@ export class UserPanelComponent implements OnInit, OnDestroy {
       this.userLat = pos.lat;
       this.userLng = pos.lng;
     });
+  }
+
+  // ─── Live Track Map ───
+  private initTrackMap(): void {
+    if (this.trackMap) this.trackMap.remove();
+    this.trackMap = null;
+
+    if (!this.activeTrackReport || this.activeTab !== 'track') return;
+
+    const container = document.getElementById('user-track-map');
+    if (!container) return;
+
+    this.trackMap = L.map('user-track-map').setView([this.userLat, this.userLng], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(this.trackMap);
+
+    const redIcon = L.divIcon({
+      className: 'custom-marker',
+      html: '<div style="width:18px;height:18px;background:#e63946;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);"></div>',
+      iconSize: [18, 18], iconAnchor: [9, 9]
+    });
+    const blueIcon = L.divIcon({
+      className: 'custom-marker',
+      html: '<div style="width:22px;height:22px;background:#118ab2;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);"></div>',
+      iconSize: [22, 22], iconAnchor: [11, 11]
+    });
+
+    this.trackUserMarker = L.marker([this.userLat, this.userLng], { icon: redIcon }).addTo(this.trackMap).bindPopup('You');
+    // Init responder at user location until first WS ping
+    this.trackResponderMarker = L.marker([this.userLat, this.userLng], { icon: blueIcon }).addTo(this.trackMap).bindPopup('Responder');
+    
+    this.trackLine = L.polyline([[this.userLat, this.userLng], [this.userLat, this.userLng]], {
+      color: '#118ab2', weight: 4, dashArray: '10, 10'
+    }).addTo(this.trackMap);
+  }
+
+  private updateTrackMapLive(responderLat: number | null, responderLng: number | null): void {
+    if (!this.trackMap || !this.trackResponderMarker || !this.activeTrackReport) return;
+    
+    if (this.trackUserMarker) {
+      this.trackUserMarker.setLatLng([this.userLat, this.userLng]);
+    }
+
+    // Preserve previous responder location if only updating user pos
+    const currRespLat = responderLat ?? this.trackResponderMarker.getLatLng().lat;
+    const currRespLng = responderLng ?? this.trackResponderMarker.getLatLng().lng;
+    
+    if (responderLat !== null && responderLng !== null) {
+      this.trackResponderMarker.setLatLng([responderLat, responderLng]);
+    }
+
+    if (this.trackLine) {
+      this.trackLine.setLatLngs([[this.userLat, this.userLng], [currRespLat, currRespLng]]);
+    }
+  }
+
+  getTrackDistance(): string {
+    if (!this.trackResponderMarker) return 'Calculating...';
+    const pos = this.trackResponderMarker.getLatLng();
+    // If responder marker hasn't moved yet, dist is 0, just return calculating
+    if (pos.lat === this.userLat && pos.lng === this.userLng) return 'Calculating...';
+    
+    const d = this.location.getDistance(this.userLat, this.userLng, pos.lat, pos.lng);
+    return d < 1 ? `${(d * 1000).toFixed(0)}m` : `${d.toFixed(1)}km`;
   }
 
   // ─── Image Upload ───
@@ -200,7 +304,7 @@ export class UserPanelComponent implements OnInit, OnDestroy {
     // Upload image
     if (this.imageFile) {
       try {
-        const res: any = await this.api.uploadImage(this.imageFile).toPromise();
+        const res: any = await firstValueFrom(this.api.uploadImage(this.imageFile));
         imageUrl = res.url;
       } catch (e) { console.error('Image upload failed', e); }
     }
@@ -208,7 +312,7 @@ export class UserPanelComponent implements OnInit, OnDestroy {
     // Upload audio
     if (this.audioBlob) {
       try {
-        const res: any = await this.api.uploadAudio(this.audioBlob).toPromise();
+        const res: any = await firstValueFrom(this.api.uploadAudio(this.audioBlob));
         audioUrl = res.url;
       } catch (e) { console.error('Audio upload failed', e); }
     }
@@ -223,37 +327,60 @@ export class UserPanelComponent implements OnInit, OnDestroy {
       audioUrl
     };
 
-    this.api.createReport(reportData).subscribe({
-      next: () => {
-        this.submitting = false;
-        this.submitSuccess = true;
-        this.description = '';
-        this.imageFile = null;
-        this.imagePreview = null;
-        this.audioBlob = null;
-        this.audioUrl = null;
-        setTimeout(() => this.submitSuccess = false, 4000);
-        this.loadMyReports();
-      },
-      error: (err) => {
-        console.error('Report submission failed:', err);
-        this.submitting = false;
-        alert('Failed to submit report. Is the backend running?');
-      }
-    });
+    try {
+      await firstValueFrom(this.api.createReport(reportData));
+      this.submitting = false;
+      this.submitSuccess = true;
+      this.description = '';
+      this.imageFile = null;
+      this.imagePreview = null;
+      this.audioBlob = null;
+      this.audioUrl = null;
+      setTimeout(() => {
+        this.submitSuccess = false;
+        this.cdr.detectChanges();
+      }, 4000);
+      this.loadMyReports();
+      this.cdr.detectChanges();
+    } catch (err: any) {
+      console.error('Report submission failed:', err);
+      this.submitting = false;
+      this.cdr.detectChanges();
+      alert('Failed to submit report. Error: ' + (err?.message || err?.error?.error || 'Unknown'));
+    }
   }
 
   // ─── Track Reports ───
-  loadMyReports(): void {
+  async loadMyReports(): Promise<void> {
     if (!this.user) return;
     this.loadingReports = true;
-    this.api.getReportsByUser(this.user.id).subscribe({
-      next: (reports) => {
-        this.myReports = reports;
-        this.loadingReports = false;
-      },
-      error: () => this.loadingReports = false
-    });
+    try {
+      const reports = await firstValueFrom(this.api.getReportsByUser(this.user.id));
+      this.myReports = reports;
+      
+      // Look for active mission to track
+      const active = reports.find(r => r.status === 'Assigned' || r.status === 'OnTheWay');
+      if (active) {
+        if (this.activeTrackReport?.id !== active.id) {
+          this.activeTrackReport = active;
+          if (this.activeTab === 'track') setTimeout(() => this.initTrackMap(), 100);
+        }
+      } else {
+        this.activeTrackReport = null;
+        if (this.trackMap) {
+          this.trackMap.remove();
+          this.trackMap = null;
+        }
+      }
+      
+      this.loadingReports = false;
+      this.cdr.detectChanges();
+    } catch (err) {
+      console.error('Failed to load reports:', err);
+      this.myReports = [];
+      this.loadingReports = false;
+      this.cdr.detectChanges();
+    }
   }
 
   getStatusClass(status: string): string {

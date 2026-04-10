@@ -1,6 +1,7 @@
 package websocket
 
 import (
+	"encoding/json"
 	"log"
 	"net/http"
 	"time"
@@ -47,12 +48,38 @@ func (c *Client) ReadPump() {
 	})
 
 	for {
-		_, _, err := c.Conn.ReadMessage()
+		_, message, err := c.Conn.ReadMessage()
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
 				log.Printf("WebSocket error: %v", err)
 			}
 			break
+		}
+
+		// Parse incoming message and handle routing
+		var msg map[string]interface{}
+		if err := json.Unmarshal(message, &msg); err != nil {
+			continue
+		}
+
+		msgType, _ := msg["type"].(string)
+		switch msgType {
+		case "LOCATION_UPDATE":
+			// Route location update to the target user
+			payload, _ := msg["payload"].(map[string]interface{})
+			if payload != nil {
+				targetUserId, _ := payload["targetUserId"].(string)
+				if targetUserId != "" {
+					outType := "RESPONDER_LOCATION"
+					if c.Role == "user" {
+						outType = "USER_LOCATION"
+					}
+					c.Hub.BroadcastToRoom("user-"+targetUserId, WSMessage{
+						Type:    outType,
+						Payload: payload,
+					})
+				}
+			}
 		}
 	}
 }

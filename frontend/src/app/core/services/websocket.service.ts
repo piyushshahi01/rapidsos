@@ -59,6 +59,12 @@ export class WebsocketService {
     };
   }
 
+  send(message: WSMessage): void {
+    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+      this.socket.send(JSON.stringify(message));
+    }
+  }
+
   disconnect(): void {
     if (this.socket) {
       this.socket.onclose = null;

@@ -1,11 +1,11 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
 import { LocationService } from '../../core/services/location.service';
 import { WebsocketService } from '../../core/services/websocket.service';
-import { Subscription } from 'rxjs';
+import { Subscription, firstValueFrom } from 'rxjs';
 import * as L from 'leaflet';
 
 @Component({
@@ -37,14 +37,21 @@ export class ResponderPanelComponent implements OnInit, OnDestroy {
   // Toast
   toasts: { message: string; type: string }[] = [];
 
+  // Markers for live tracking
+  private responderMarker: L.Marker | null = null;
+  private targetMarker: L.Marker | null = null;
+  private missionLine: L.Polyline | null = null;
+
   private wsSub: Subscription | null = null;
+  private posSub: Subscription | null = null;
 
   constructor(
     private api: ApiService,
     private auth: AuthService,
     private location: LocationService,
     private ws: WebsocketService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -58,15 +65,17 @@ export class ResponderPanelComponent implements OnInit, OnDestroy {
     this.ws.connect(this.user.id, this.user.role);
 
     // Get location
-    this.location.getCurrentPosition().then(pos => {
+    this.location.getCurrentPosition().then(async pos => {
       this.myLat = pos.lat;
       this.myLng = pos.lng;
-      this.api.updateLocation(this.user.id, pos.lng, pos.lat).subscribe();
+      try {
+        await firstValueFrom(this.api.updateLocation(this.user.id, pos.lng, pos.lat));
+      } catch (e) { console.error('Failed to update location:', e); }
       this.loadNearbyReports();
-      setTimeout(() => this.initMap(), 100);
+      setTimeout(() => this.initMap(), 200);
     }).catch(() => {
       this.loadNearbyReports();
-      setTimeout(() => this.initMap(), 100);
+      setTimeout(() => this.initMap(), 200);
     });
 
     // Watch for real-time updates
@@ -81,6 +90,41 @@ export class ResponderPanelComponent implements OnInit, OnDestroy {
           this.activeMission = updated;
         }
       }
+      if (msg.type === 'USER_LOCATION' && this.activeMission) {
+        const updatedLoc = msg.payload;
+        if (this.activeMission.reporterId === updatedLoc.userId || !updatedLoc.userId) {
+          // Update location locally
+          if (this.activeMission.location && this.activeMission.location.coordinates) {
+            this.activeMission.location.coordinates[0] = updatedLoc.lng;
+            this.activeMission.location.coordinates[1] = updatedLoc.lat;
+          }
+          this.updateMissionMapMarkers();
+        }
+      }
+    });
+
+    // Handle local position changes
+    this.posSub = this.location.position$.subscribe(pos => {
+      if (pos) {
+        this.myLat = pos.lat;
+        this.myLng = pos.lng;
+        // Broadcast location to user if on an active mission
+        if (this.activeMission && this.activeMission.reporterId) {
+          this.ws.send({
+            type: 'LOCATION_UPDATE',
+            payload: {
+              targetUserId: this.activeMission.reporterId,
+              userId: this.user.id,
+              lat: pos.lat,
+              lng: pos.lng
+            }
+          });
+        }
+        // Update mission map markers live
+        if (this.activeTab === 'mission') {
+          this.updateMissionMapMarkers();
+        }
+      }
     });
 
     // Start location watching
@@ -89,6 +133,7 @@ export class ResponderPanelComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.wsSub?.unsubscribe();
+    this.posSub?.unsubscribe();
     this.location.stopWatching();
     this.map?.remove();
     this.missionMap?.remove();
@@ -163,31 +208,62 @@ export class ResponderPanelComponent implements OnInit, OnDestroy {
       iconSize: [22, 22], iconAnchor: [11, 11]
     });
 
-    L.marker([this.myLat, this.myLng], { icon: blueIcon }).addTo(this.missionMap).bindPopup('You');
-    L.marker([targetLat, targetLng], { icon: redIcon }).addTo(this.missionMap).bindPopup('Emergency');
+    this.responderMarker = L.marker([this.myLat, this.myLng], { icon: blueIcon }).addTo(this.missionMap).bindPopup('You');
+    this.targetMarker = L.marker([targetLat, targetLng], { icon: redIcon }).addTo(this.missionMap).bindPopup('Emergency');
 
     // Draw line between
-    L.polyline([[this.myLat, this.myLng], [targetLat, targetLng]], {
+    this.missionLine = L.polyline([[this.myLat, this.myLng], [targetLat, targetLng]], {
       color: '#e63946', weight: 3, dashArray: '10, 10'
     }).addTo(this.missionMap);
 
     this.missionMap.fitBounds([[this.myLat, this.myLng], [targetLat, targetLng]], { padding: [50, 50] });
   }
 
+  private updateMissionMapMarkers(): void {
+    if (!this.missionMap || !this.activeMission) return;
+    const targetLat = this.activeMission.location?.coordinates?.[1] || this.myLat;
+    const targetLng = this.activeMission.location?.coordinates?.[0] || this.myLng;
+
+    if (this.responderMarker) {
+      this.responderMarker.setLatLng([this.myLat, this.myLng]);
+    }
+    if (this.targetMarker) {
+      this.targetMarker.setLatLng([targetLat, targetLng]);
+    }
+    if (this.missionLine) {
+      this.missionLine.setLatLngs([[this.myLat, this.myLng], [targetLat, targetLng]]);
+    }
+  }
+
   // ─── Load Nearby ───
-  loadNearbyReports(): void {
+  async loadNearbyReports(): Promise<void> {
     this.loadingNearby = true;
-    this.api.getNearbyReports(this.myLng, this.myLat, 50000).subscribe({
-      next: (reports) => {
-        this.nearbyReports = reports.map(r => ({
-          ...r,
-          distance: this.getDistance(r)
-        }));
-        this.loadingNearby = false;
-        setTimeout(() => this.initMap(), 100);
-      },
-      error: () => this.loadingNearby = false
-    });
+    try {
+      // Try nearby query first (requires 2dsphere index)
+      let reports: any[];
+      try {
+        reports = await firstValueFrom(this.api.getNearbyReports(this.myLng, this.myLat, 50000));
+      } catch {
+        // Fallback: load all pending/assigned reports if geospatial query fails
+        console.warn('Nearby query failed, loading all reports as fallback');
+        reports = await firstValueFrom(this.api.getReports('Pending'));
+      }
+      this.nearbyReports = reports.map(r => ({
+        ...r,
+        distance: this.getDistance(r)
+      }));
+      this.loadingNearby = false;
+      setTimeout(() => {
+        this.initMap();
+        this.cdr.detectChanges();
+      }, 100);
+      this.cdr.detectChanges();
+    } catch (err) {
+      console.error('Failed to load reports:', err);
+      this.nearbyReports = [];
+      this.loadingNearby = false;
+      this.cdr.detectChanges();
+    }
   }
 
   getDistance(report: any): string {
@@ -201,38 +277,40 @@ export class ResponderPanelComponent implements OnInit, OnDestroy {
   }
 
   // ─── Accept Mission ───
-  acceptMission(report: any): void {
-    this.api.acceptReport(report.id, this.user.id, this.user.name).subscribe({
-      next: (updated) => {
-        this.activeMission = updated;
-        this.showToast('✅ Mission accepted!', 'success');
-        this.switchTab('mission');
-        this.loadNearbyReports();
-      },
-      error: (err) => {
-        console.error('Failed to accept:', err);
-        this.showToast('Failed to accept mission', 'emergency');
-      }
-    });
+  async acceptMission(report: any): Promise<void> {
+    try {
+      const updated = await firstValueFrom(this.api.acceptReport(report.id, this.user.id, this.user.name));
+      this.activeMission = updated;
+      this.showToast('✅ Mission accepted!', 'success');
+      this.switchTab('mission');
+      this.loadNearbyReports();
+      this.cdr.detectChanges();
+    } catch (err) {
+      console.error('Failed to accept:', err);
+      this.showToast('Failed to accept mission', 'emergency');
+      this.cdr.detectChanges();
+    }
   }
 
   // ─── Update Status ───
-  updateMissionStatus(status: string): void {
+  async updateMissionStatus(status: string): Promise<void> {
     if (!this.activeMission) return;
-    this.api.updateStatus(this.activeMission.id, status).subscribe({
-      next: (updated) => {
-        this.activeMission = updated;
-        if (status === 'Completed') {
-          this.showToast('✅ Mission completed!', 'success');
-          this.activeMission = null;
-          this.switchTab('nearby');
-          this.loadNearbyReports();
-        } else {
-          this.showToast('Status updated: ' + status, 'info');
-        }
-      },
-      error: () => this.showToast('Failed to update status', 'emergency')
-    });
+    try {
+      const updated = await firstValueFrom(this.api.updateStatus(this.activeMission.id, status));
+      this.activeMission = updated;
+      if (status === 'Completed') {
+        this.showToast('✅ Mission completed!', 'success');
+        this.activeMission = null;
+        this.switchTab('nearby');
+        this.loadNearbyReports();
+      } else {
+        this.showToast('Status updated: ' + status, 'info');
+      }
+      this.cdr.detectChanges();
+    } catch {
+      this.showToast('Failed to update status', 'emergency');
+      this.cdr.detectChanges();
+    }
   }
 
   getTypeIcon(type: string): string {

@@ -29,7 +29,7 @@ type CreateReportRequest struct {
 	Description string  `json:"description" binding:"required"`
 	Latitude    float64 `json:"latitude" binding:"required"`
 	Longitude   float64 `json:"longitude" binding:"required"`
-	ReporterID  string  `json:"reporterId" binding:"required"`
+	ReporterID  string  `json:"reporterId"`
 	ReporterName string `json:"reporterName"`
 	ImageURL    string  `json:"imageUrl"`
 	AudioURL    string  `json:"audioUrl"`

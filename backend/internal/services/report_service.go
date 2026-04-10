@@ -33,9 +33,15 @@ func (s *ReportService) CreateReport(req models.CreateReportRequest) (*models.Re
 	// AI Classification
 	classification := s.classifier.Classify(req.Description)
 
-	reporterID, err := primitive.ObjectIDFromHex(req.ReporterID)
-	if err != nil {
-		return nil, fmt.Errorf("invalid reporter ID: %w", err)
+	var reporterID primitive.ObjectID
+	if req.ReporterID != "" {
+		var err error
+		reporterID, err = primitive.ObjectIDFromHex(req.ReporterID)
+		if err != nil {
+			return nil, fmt.Errorf("invalid reporter ID: %w", err)
+		}
+	} else {
+		reporterID = primitive.NewObjectID()
 	}
 
 	now := time.Now()
